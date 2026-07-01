@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contatos — Painel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0f0d16;
+    --bg-elev: #17141f;
+    --bg-elev-2: #1e1a29;
+    --bg-elev-3: #251f33;
+    --border: #2a2536;
+    --border-soft: #221d2c;
+    --purple: #8b5cf6;
+    --purple-light: #a78bfa;
+    --purple-dark: #6d28d9;
+    --purple-glow: rgba(139,92,246,0.35);
+    --text: #f2f0f8;
+    --text-muted: #9691a8;
+    --text-faint: #6b6680;
+    --success: #34d399;
+    --success-bg: rgba(52,211,153,0.12);
+    --warning: #fbbf24;
+    --warning-bg: rgba(251,191,36,0.12);
+    --inactive: #8b87a0;
+    --inactive-bg: rgba(139,135,160,0.12);
+    --danger: #f87171;
+    --danger-bg: rgba(248,113,113,0.12);
+    --radius: 14px;
+    --radius-sm: 9px;
+    --shadow-lg: 0 20px 60px -20px rgba(0,0,0,0.6);
+    --font-display: 'Sora', sans-serif;
+    --font-body: 'Inter', sans-serif;
+  }
+
+  *{ box-sizing: border-box; }
+  html, body{ height: 100%; }
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(139,92,246,0.14), transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, rgba(109,40,217,0.12), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  ::selection{ background: var(--purple-glow); }
+
+  ::-webkit-scrollbar{ width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track{ background: transparent; }
+  ::-webkit-scrollbar-thumb{ background: var(--bg-elev-3); border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover{ background: var(--purple-dark); }
+
+  .wrap{
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 28px 22px 60px;
+  }
+
+  /* Header */
+  header.top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .brand-mark{
+    width:42px; height:42px;
+    border-radius: 11px;
+    background: linear-gradient(155deg, var(--purple) 0%, var(--purple-dark) 100%);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 8px 24px -6px var(--purple-glow);
+    flex-shrink:0;
+  }
+  .brand-mark svg{ width:22px; height:22px; }
+  .brand h1{
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .brand p{
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  /* Stats */
+  .stats{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 26px;
+  }
+  .stat-card{
+    background: var(--bg-elev);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color .2s ease, transform .2s ease;
+  }
+  .stat-card::before{
+    content:'';
+    position:absolute; inset:0 auto 0 0;
+    width:3px;
+    background: var(--dot, var(--purple));
+  }
+  .stat-card:hover{ border-color: var(--border); transform: translateY(-1px); }
+  .stat-card .stat-label{
+    font-size: 12px;
+    color: var(--text-muted);
+    display:flex; align-items:center; gap:7px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    font-weight: 600;
+  }
+  .stat-dot{ width:7px; height:7px; border-radius:50%; background: var(--dot, var(--purple)); flex-shrink:0; }
+  .stat-value{
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .stat-total{ --dot: var(--purple-light); }
+  .stat-cliente{ --dot: var(--success); }
+  .stat-prospect{ --dot: var(--warning); }
+  .stat-inativo{ --dot: var(--inactive); }
+
+  /* Layout */
+  .layout{
+    display:grid;
+    grid-template-columns: 360px 1fr;
+    gap: 22px;
+    align-items:start;
+  }
+
+  .panel{
+    background: var(--bg-elev);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+  .panel-form{ position: sticky; top: 22px; }
+
+  .panel h2{
+    font-family: var(--font-display);
+    font-size: 16px;
+    margin: 0 0 4px;
+    display:flex; align-items:center; gap:9px;
+  }
+  .panel .sub{
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin: 0 0 18px;
+  }
+
+  .field{ margin-bottom: 14px; }
+  .field label{
+    display:block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .field .hint{
+    font-size: 11px;
+    color: var(--text-faint);
+    margin-top: 5px;
+  }
+  input[type=text], input[type=email], input[type=tel], select{
+    width:100%;
+    background: var(--bg-elev-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: var(--font-body);
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  input::placeholder{ color: var(--text-faint); }
+  input:focus, select:focus{
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px var(--purple-glow);
+    background: var(--bg-elev-3);
+  }
+  input.invalid{ border-color: var(--danger); }
+  select{
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239691a8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 34px;
+    cursor: pointer;
+  }
+
+  .status-badge{
+    display:inline-flex; align-items:center; gap:6px;
+    padding: 4px 10px 4px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+  }
+  .status-badge .dot{ width:6px; height:6px; border-radius:50%; }
+  .badge-cliente{ background: var(--success-bg); color: var(--success); }
+  .badge-cliente .dot{ background: var(--success); }
+  .badge-prospect{ background: var(--warning-bg); color: var(--warning); }
+  .badge-prospect .dot{ background: var(--warning); }
+  .badge-inativo{ background: var(--inactive-bg); color: var(--inactive); }
+  .badge-inativo .dot{ background: var(--inactive); }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    border: none;
+    cursor:pointer;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 13.5px;
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    transition: transform .12s ease, box-shadow .12s ease, background .15s ease, opacity .15s ease;
+  }
+  .btn:active{ transform: scale(0.97); }
+  .btn-primary{
+    background: linear-gradient(155deg, var(--purple) 0%, var(--purple-dark) 100%);
+    color: #fff;
+    box-shadow: 0 8px 20px -8px var(--purple-glow);
+    width: 100%;
+  }
+  .btn-primary:hover{ box-shadow: 0 10px 26px -6px var(--purple-glow); }
+  .btn-ghost{
+    background: var(--bg-elev-2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    width: 100%;
+  }
+  .btn-ghost:hover{ color: var(--text); border-color: var(--purple-dark); }
+  .form-row{ display:flex; gap:10px; margin-top: 18px; }
+  .form-row .btn{ flex:1; }
+
+  /* Search / filter bar */
+  .toolbar{
+    display:flex;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .search-box{
+    flex: 1 1 220px;
+    position: relative;
+  }
+  .search-box svg{
+    position:absolute; left:12px; top:50%; transform:translateY(-50%);
+    width:16px; height:16px; color: var(--text-faint); pointer-events:none;
+  }
+  .search-box input{ padding-left: 36px; }
+  .filters{
+    display:flex; gap:6px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-soft);
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    flex-wrap: wrap;
+  }
+  .filter-chip{
+    border:none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 13px;
+    border-radius: 7px;
+    cursor:pointer;
+    transition: background .15s ease, color .15s ease;
+    white-space: nowrap;
+  }
+  .filter-chip:hover{ color: var(--text); }
+  .filter-chip.active{
+    background: var(--purple);
+    color: #fff;
+  }
+
+  /* Contact list */
+  .list-head{
+    display:flex; align-items:baseline; justify-content:space-between;
+    margin-bottom: 12px;
+  }
+  .list-head h2{
+    font-family: var(--font-display);
+    font-size: 16px; margin:0;
+  }
+  .list-count{ font-size: 12.5px; color: var(--text-muted); }
+
+  .contact-grid{
+    display:flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .contact-card{
+    background: var(--bg-elev);
+    border: 1px solid var(--border-soft);
+    border-left: 3px solid var(--accent, var(--purple));
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    display:flex;
+    align-items:center;
+    gap: 14px;
+    transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+    animation: fadeIn .28s ease both;
+  }
+  .contact-card:hover{
+    border-color: var(--border);
+    box-shadow: var(--shadow-lg);
+  }
+  @keyframes fadeIn{
+    from{ opacity:0; transform: translateY(4px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  .avatar{
+    width: 44px; height:44px;
+    border-radius: 11px;
+    background: linear-gradient(155deg, var(--purple-light), var(--purple-dark));
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 15px;
+    color:#fff;
+    flex-shrink:0;
+  }
+
+  .contact-info{ min-width:0; flex: 1 1 220px; }
+  .contact-info .name-row{ display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-bottom: 3px; }
+  .contact-info .name{ font-weight: 700; font-size: 15px; }
+  .contact-info .company{ font-size: 13px; color: var(--text-muted); margin: 0 0 6px; }
+  .contact-info .meta{
+    display:flex; flex-wrap:wrap; gap: 4px 14px;
+    font-size: 12.5px; color: var(--text-faint);
+  }
+  .contact-info .meta span{ display:flex; align-items:center; gap:5px; }
+  .contact-info .meta svg{ width:13px; height:13px; flex-shrink:0; }
+
+  .contact-actions{
+    display:flex; align-items:center; gap:8px;
+    flex-shrink:0;
+  }
+  .icon-btn{
+    width: 36px; height:36px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev-2);
+    color: var(--text-muted);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    transition: all .15s ease;
+    flex-shrink:0;
+  }
+  .icon-btn svg{ width:16px; height:16px; }
+  .icon-btn:hover{ transform: translateY(-1px); }
+  .icon-btn.whats:hover{ background: var(--success-bg); color: var(--success); border-color: var(--success); }
+  .icon-btn.edit:hover{ background: var(--purple-glow); color: var(--purple-light); border-color: var(--purple); }
+  .icon-btn.del:hover{ background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+
+  /* Empty state */
+  .empty{
+    text-align:center;
+    padding: 60px 20px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+  }
+  .empty svg{ width:44px; height:44px; color: var(--text-faint); margin-bottom: 14px; }
+  .empty h3{ font-family: var(--font-display); color: var(--text); margin: 0 0 6px; font-size:16px; }
+  .empty p{ margin:0; font-size: 13.5px; max-width: 320px; margin: 0 auto; }
+
+  /* Modal */
+  .modal-overlay{
+    position: fixed; inset:0;
+    background: rgba(8,7,12,0.65);
+    backdrop-filter: blur(3px);
+    display:flex; align-items:center; justify-content:center;
+    z-index: 100;
+    padding: 20px;
+    animation: fadeIn .15s ease;
+  }
+  .modal{
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    max-width: 380px;
+    width:100%;
+    box-shadow: var(--shadow-lg);
+  }
+  .modal .modal-icon{
+    width: 44px; height:44px;
+    border-radius: 11px;
+    background: var(--danger-bg);
+    color: var(--danger);
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom: 14px;
+  }
+  .modal .modal-icon svg{ width:22px; height:22px; }
+  .modal h3{ font-family: var(--font-display); margin: 0 0 8px; font-size: 17px; }
+  .modal p{ margin:0 0 20px; font-size: 13.5px; color: var(--text-muted); line-height:1.5; }
+  .modal p strong{ color: var(--text); }
+  .modal-actions{ display:flex; gap:10px; }
+  .modal-actions .btn{ flex:1; }
+  .btn-danger{ background: var(--danger); color:#fff; }
+  .btn-danger:hover{ opacity:.9; }
+
+  /* Toast */
+  #toast-wrap{
+    position: fixed;
+    bottom: 22px; right: 22px;
+    display:flex; flex-direction:column; gap:10px;
+    z-index: 200;
+  }
+  .toast{
+    display:flex; align-items:center; gap:10px;
+    background: var(--bg-elev-3);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--purple);
+    color: var(--text);
+    padding: 13px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    min-width: 240px;
+    max-width: 340px;
+    animation: slideIn .25s ease both;
+  }
+  .toast.success{ border-left-color: var(--success); }
+  .toast.error{ border-left-color: var(--danger); }
+  .toast svg{ width:18px; height:18px; flex-shrink:0; }
+  .toast.success svg{ color: var(--success); }
+  .toast.error svg{ color: var(--danger); }
+  .toast.leaving{ animation: slideOut .2s ease forwards; }
+  @keyframes slideIn{ from{ opacity:0; transform: translateX(30px); } to{ opacity:1; transform: translateX(0); } }
+  @keyframes slideOut{ to{ opacity:0; transform: translateX(30px); } }
+
+  .required-mark{ color: var(--danger); }
+
+  @media (max-width: 880px){
+    .layout{ grid-template-columns: 1fr; }
+    .panel-form{ position: static; }
+    .stats{ grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 520px){
+    .contact-card{ flex-wrap: wrap; }
+    .contact-actions{ margin-left: 58px; }
+    #toast-wrap{ left:14px; right:14px; bottom:14px; }
+    .toast{ max-width: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div>
+        <h1>Painel de Contatos</h1>
+        <p>Gestão simples de clientes, prospects e contatos inativos</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="stats">
+    <div class="stat-card stat-total">
+      <div class="stat-label"><span class="stat-dot"></span>Total geral</div>
+      <div class="stat-value" id="stat-total">0</div>
+    </div>
+    <div class="stat-card stat-cliente">
+      <div class="stat-label"><span class="stat-dot"></span>Clientes</div>
+      <div class="stat-value" id="stat-cliente">0</div>
+    </div>
+    <div class="stat-card stat-prospect">
+      <div class="stat-label"><span class="stat-dot"></span>Prospects</div>
+      <div class="stat-value" id="stat-prospect">0</div>
+    </div>
+    <div class="stat-card stat-inativo">
+      <div class="stat-label"><span class="stat-dot"></span>Inativos</div>
+      <div class="stat-value" id="stat-inativo">0</div>
+    </div>
+  </section>
+
+  <div class="layout">
+
+    <!-- Formulário -->
+    <div class="panel panel-form">
+      <h2 id="form-title">Novo contato</h2>
+      <p class="sub" id="form-sub">Preencha os dados abaixo para cadastrar.</p>
+
+      <form id="contact-form" novalidate>
+        <input type="hidden" id="contact-id">
+
+        <div class="field">
+          <label for="f-nome">Nome <span class="required-mark">*</span></label>
+          <input type="text" id="f-nome" placeholder="Ex: Ana Ribeiro" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="f-empresa">Empresa</label>
+          <input type="text" id="f-empresa" placeholder="Ex: Studio Criativo" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="f-email">E-mail <span class="required-mark">*</span></label>
+          <input type="email" id="f-email" placeholder="ana@empresa.com" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="f-telefone">Telefone / WhatsApp <span class="required-mark">*</span></label>
+          <input type="tel" id="f-telefone" placeholder="55 11 99999-9999" autocomplete="off">
+          <p class="hint">Inclua o código do país (ex: 55 para Brasil) para o botão de WhatsApp funcionar corretamente.</p>
+        </div>
+
+        <div class="field">
+          <label for="f-status">Status</label>
+          <select id="f-status">
+            <option value="Cliente">Cliente</option>
+            <option value="Prospect" selected>Prospect</option>
+            <option value="Inativo">Inativo</option>
+          </select>
+        </div>
+
+        <div class="form-row" id="form-actions">
+          <button type="submit" class="btn btn-primary" id="submit-btn">Cadastrar contato</button>
+        </div>
+        <div class="form-row" id="cancel-row" style="display:none;">
+          <button type="button" class="btn btn-ghost" id="cancel-edit-btn">Cancelar edição</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Lista -->
+    <div>
+      <div class="toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" id="search-input" placeholder="Buscar por nome, empresa ou e-mail...">
+        </div>
+        <div class="filters" id="filter-chips">
+          <button class="filter-chip active" data-filter="Todos">Todos</button>
+          <button class="filter-chip" data-filter="Cliente">Cliente</button>
+          <button class="filter-chip" data-filter="Prospect">Prospect</button>
+          <button class="filter-chip" data-filter="Inativo">Inativo</button>
+        </div>
+      </div>
+
+      <div class="list-head">
+        <h2>Contatos</h2>
+        <span class="list-count" id="list-count">0 contatos</span>
+      </div>
+
+      <div class="contact-grid" id="contact-grid"></div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast-wrap"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  const STORAGE_KEY = "contatos_painel_v1";
+
+  const STATUS_META = {
+    "Cliente":  { badge: "badge-cliente",  accent: "var(--success)" },
+    "Prospect": { badge: "badge-prospect", accent: "var(--warning)" },
+    "Inativo":  { badge: "badge-inativo",  accent: "var(--inactive)" }
+  };
+
+  /* ---------- Estado ---------- */
+  let contacts = loadContacts();
+  let editingId = null;
+  let pendingDeleteId = null;
+  let currentFilter = "Todos";
+  let searchTerm = "";
+
+  /* ---------- Elementos ---------- */
+  const form          = document.getElementById("contact-form");
+  const idInput        = document.getElementById("contact-id");
+  const nomeInput       = document.getElementById("f-nome");
+  const empresaInput    = document.getElementById("f-empresa");
+  const emailInput      = document.getElementById("f-email");
+  const telefoneInput   = document.getElementById("f-telefone");
+  const statusSelect    = document.getElementById("f-status");
+  const submitBtn       = document.getElementById("submit-btn");
+  const cancelRow       = document.getElementById("cancel-row");
+  const cancelEditBtn   = document.getElementById("cancel-edit-btn");
+  const formTitle       = document.getElementById("form-title");
+  const formSub         = document.getElementById("form-sub");
+
+  const searchInput     = document.getElementById("search-input");
+  const filterChipsWrap = document.getElementById("filter-chips");
+  const contactGrid     = document.getElementById("contact-grid");
+  const listCount       = document.getElementById("list-count");
+
+  const statTotal    = document.getElementById("stat-total");
+  const statCliente  = document.getElementById("stat-cliente");
+  const statProspect = document.getElementById("stat-prospect");
+  const statInativo  = document.getElementById("stat-inativo");
+
+  const toastWrap = document.getElementById("toast-wrap");
+
+  /* ---------- Persistência ---------- */
+  function loadContacts(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    }catch(e){
+      console.error("Falha ao ler localStorage:", e);
+      return [];
+    }
+  }
+
+  function saveContacts(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(contacts));
+    }catch(e){
+      console.error("Falha ao salvar no localStorage:", e);
+      showToast("Não foi possível salvar os dados no navegador.", "error");
+    }
+  }
+
+  /* ---------- Utilitários ---------- */
+  function generateId(){
+    return "c_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+  }
+
+  function escapeHtml(str){
+    const div = document.createElement("div");
+    div.textContent = str == null ? "" : String(str);
+    return div.innerHTML;
+  }
+
+  function onlyDigits(str){
+    return (str || "").replace(/[^\d]/g, "");
+  }
+
+  function getInitials(name){
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if(parts.length === 0) return "?";
+    if(parts.length === 1) return parts[0].slice(0,2).toUpperCase();
+    return (parts[0][0] + parts[parts.length-1][0]).toUpperCase();
+  }
+
+  function isValidEmail(email){
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  function clearInvalid(){
+    [nomeInput, emailInput, telefoneInput].forEach(el => el.classList.remove("invalid"));
+  }
+
+  /* ---------- Toasts ---------- */
+  function showToast(message, type){
+    type = type || "success";
+    const toast = document.createElement("div");
+    toast.className = "toast " + type;
+
+    const iconSuccess = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+    const iconError   = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+
+    toast.innerHTML = (type === "success" ? iconSuccess : iconError) + "<span></span>";
+    toast.querySelector("span").textContent = message;
+
+    toastWrap.appendChild(toast);
+
+    setTimeout(() => {
+      toast.classList.add("leaving");
+      setTimeout(() => toast.remove(), 220);
+    }, 3200);
+  }
+
+  /* ---------- Renderização ---------- */
+  function updateStats(){
+    const total = contacts.length;
+    const cliente = contacts.filter(c => c.status === "Cliente").length;
+    const prospect = contacts.filter(c => c.status === "Prospect").length;
+    const inativo = contacts.filter(c => c.status === "Inativo").length;
+
+    statTotal.textContent = total;
+    statCliente.textContent = cliente;
+    statProspect.textContent = prospect;
+    statInativo.textContent = inativo;
+  }
+
+  function getFilteredContacts(){
+    const term = searchTerm.trim().toLowerCase();
+    return contacts
+      .filter(c => currentFilter === "Todos" ? true : c.status === currentFilter)
+      .filter(c => {
+        if(!term) return true;
+        return (
+          c.nome.toLowerCase().includes(term) ||
+          (c.empresa || "").toLowerCase().includes(term) ||
+          c.email.toLowerCase().includes(term)
+        );
+      })
+      .sort((a,b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  }
+
+  function renderList(){
+    const filtered = getFilteredContacts();
+    listCount.textContent = filtered.length + (filtered.length === 1 ? " contato" : " contatos");
+
+    if(contacts.length === 0){
+      contactGrid.innerHTML = emptyStateHtml(
+        "Nenhum contato cadastrado",
+        "Use o formulário ao lado para cadastrar seu primeiro contato."
+      );
+      return;
+    }
+
+    if(filtered.length === 0){
+      contactGrid.innerHTML = emptyStateHtml(
+        "Nada encontrado",
+        "Tente ajustar a busca ou o filtro de status selecionado."
+      );
+      return;
+    }
+
+    contactGrid.innerHTML = filtered.map(cardHtml).join("");
+  }
+
+  function emptyStateHtml(title, desc){
+    return `
+      <div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="16" y1="11" x2="22" y2="11"/></svg>
+        <h3>${escapeHtml(title)}</h3>
+        <p>${escapeHtml(desc)}</p>
+      </div>`;
+  }
+
+  function cardHtml(c){
+    const meta = STATUS_META[c.status] || STATUS_META["Prospect"];
+    const waDigits = onlyDigits(c.telefone);
+    const initials = getInitials(c.nome);
+
+    return `
+      <div class="contact-card" style="--accent:${meta.accent}" data-id="${c.id}">
+        <div class="avatar">${escapeHtml(initials)}</div>
+        <div class="contact-info">
+          <div class="name-row">
+            <span class="name">${escapeHtml(c.nome)}</span>
+            <span class="status-badge ${meta.badge}"><span class="dot"></span>${escapeHtml(c.status)}</span>
+          </div>
+          ${c.empresa ? `<p class="company">${escapeHtml(c.empresa)}</p>` : ""}
+          <div class="meta">
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              ${escapeHtml(c.email)}
+            </span>
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              ${escapeHtml(c.telefone)}
+            </span>
+          </div>
+        </div>
+        <div class="contact-actions">
+          <button class="icon-btn whats" title="Chamar no WhatsApp" data-action="whatsapp" data-id="${c.id}" ${waDigits ? "" : "disabled"}>
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12.004 2C6.478 2 2 6.478 2 12.004c0 2.09.634 4.03 1.72 5.647L2 22l4.462-1.688A9.945 9.945 0 0 0 12.004 22C17.53 22 22 17.522 22 11.996 22 6.47 17.53 2 12.004 2zm0 18.15a8.13 8.13 0 0 1-4.15-1.14l-.297-.176-3.146 1.19.834-3.06-.194-.313a8.128 8.128 0 0 1-1.25-4.347c0-4.494 3.657-8.15 8.15-8.15 4.494 0 8.15 3.656 8.15 8.15 0 4.494-3.656 8.15-8.15 8.15z"/></svg>
+          </button>
+          <button class="icon-btn edit" title="Editar contato" data-action="edit" data-id="${c.id}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </button>
+          <button class="icon-btn del" title="Excluir contato" data-action="delete" data-id="${c.id}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
+        </div>
+      </div>`;
+  }
+
+  function render(){
+    updateStats();
+    renderList();
+  }
+
+  /* ---------- Formulário: cadastro / edição ---------- */
+  function resetForm(){
+    form.reset();
+    idInput.value = "";
+    statusSelect.value = "Prospect";
+    editingId = null;
+    clearInvalid();
+    formTitle.textContent = "Novo contato";
+    formSub.textContent = "Preencha os dados abaixo para cadastrar.";
+    submitBtn.textContent = "Cadastrar contato";
+    cancelRow.style.display = "none";
+  }
+
+  function enterEditMode(contact){
+    editingId = contact.id;
+    idInput.value = contact.id;
+    nomeInput.value = contact.nome;
+    empresaInput.value = contact.empresa || "";
+    emailInput.value = contact.email;
+    telefoneInput.value = contact.telefone;
+    statusSelect.value = contact.status;
+    clearInvalid();
+
+    formTitle.textContent = "Editar contato";
+    formSub.textContent = "Altere os dados e salve as mudanças.";
+    submitBtn.textContent = "Salvar alterações";
+    cancelRow.style.display = "flex";
+
+    nomeInput.focus();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    clearInvalid();
+
+    const nome = nomeInput.value.trim();
+    const empresa = empresaInput.value.trim();
+    const email = emailInput.value.trim();
+    const telefone = telefoneInput.value.trim();
+    const status = statusSelect.value;
+
+    let hasError = false;
+    let firstInvalid = null;
+
+    if(!nome){
+      nomeInput.classList.add("invalid");
+      firstInvalid = firstInvalid || nomeInput;
+      hasError = true;
+    }
+    if(!email || !isValidEmail(email)){
+      emailInput.classList.add("invalid");
+      firstInvalid = firstInvalid || emailInput;
+      hasError = true;
+    }
+    if(!telefone || onlyDigits(telefone).length < 8){
+      telefoneInput.classList.add("invalid");
+      firstInvalid = firstInvalid || telefoneInput;
+      hasError = true;
+    }
+
+    if(hasError){
+      showToast("Verifique os campos destacados antes de continuar.", "error");
+      if(firstInvalid) firstInvalid.focus();
+      return;
+    }
+
+    if(editingId){
+      const idx = contacts.findIndex(c => c.id === editingId);
+      if(idx === -1){
+        showToast("Este contato não existe mais.", "error");
+        resetForm();
+        render();
+        return;
+      }
+      contacts[idx] = { ...contacts[idx], nome, empresa, email, telefone, status };
+      saveContacts();
+      showToast("Contato atualizado com sucesso!", "success");
+    } else {
+      contacts.push({ id: generateId(), nome, empresa, email, telefone, status });
+      saveContacts();
+      showToast("Contato cadastrado com sucesso!", "success");
+    }
+
+    resetForm();
+    render();
+  });
+
+  cancelEditBtn.addEventListener("click", function(){
+    resetForm();
+  });
+
+  /* ---------- Busca e filtros ---------- */
+  searchInput.addEventListener("input", function(){
+    searchTerm = searchInput.value;
+    renderList();
+  });
+
+  filterChipsWrap.addEventListener("click", function(e){
+    const btn = e.target.closest(".filter-chip");
+    if(!btn) return;
+    currentFilter = btn.dataset.filter;
+    [...filterChipsWrap.querySelectorAll(".filter-chip")].forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    renderList();
+  });
+
+  /* ---------- Ações da lista (delegação de eventos) ---------- */
+  contactGrid.addEventListener("click", function(e){
+    const btn = e.target.closest("[data-action]");
+    if(!btn) return;
+    const action = btn.dataset.action;
+    const id = btn.dataset.id;
+    const contact = contacts.find(c => c.id === id);
+    if(!contact) return;
+
+    if(action === "whatsapp"){
+      openWhatsApp(contact);
+    } else if(action === "edit"){
+      enterEditMode(contact);
+    } else if(action === "delete"){
+      openDeleteModal(contact);
+    }
+  });
+
+  function openWhatsApp(contact){
+    const digits = onlyDigits(contact.telefone);
+    if(!digits){
+      showToast("Telefone inválido para abrir o WhatsApp.", "error");
+      return;
+    }
+    const url = "https://wa.me/" + digits;
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  /* ---------- Exclusão com confirmação ---------- */
+  function openDeleteModal(contact){
+    pendingDeleteId = contact.id;
+
+    const overlay = document.createElement("div");
+    overlay.className = "modal-overlay";
+    overlay.id = "delete-modal-overlay";
+    overlay.innerHTML = `
+      <div class="modal">
+        <div class="modal-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </div>
+        <h3>Excluir contato</h3>
+        <p>Tem certeza que deseja excluir <strong>${escapeHtml(contact.nome)}</strong>? Esta ação não pode ser desfeita.</p>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="modal-cancel">Cancelar</button>
+          <button class="btn btn-danger" id="modal-confirm">Excluir</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+
+    document.getElementById("modal-cancel").addEventListener("click", closeDeleteModal);
+    document.getElementById("modal-confirm").addEventListener("click", confirmDelete);
+    overlay.addEventListener("click", function(e){
+      if(e.target === overlay) closeDeleteModal();
+    });
+    document.addEventListener("keydown", escCloseModal);
+  }
+
+  function escCloseModal(e){
+    if(e.key === "Escape") closeDeleteModal();
+  }
+
+  function closeDeleteModal(){
+    const overlay = document.getElementById("delete-modal-overlay");
+    if(overlay) overlay.remove();
+    document.removeEventListener("keydown", escCloseModal);
+    pendingDeleteId = null;
+  }
+
+  function confirmDelete(){
+    if(!pendingDeleteId) return;
+    const idx = contacts.findIndex(c => c.id === pendingDeleteId);
+    if(idx !== -1){
+      contacts.splice(idx, 1);
+      saveContacts();
+      showToast("Contato excluído com sucesso.", "success");
+      if(editingId === pendingDeleteId){
+        resetForm();
+      }
+      render();
+    }
+    closeDeleteModal();
+  }
+
+  /* ---------- Inicialização ---------- */
+  render();
+
+})();
+</script>
+</body>
+</html>
