@@ -591,11 +591,25 @@
 
 <div id="toast-wrap"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
   "use strict";
 
-  const STORAGE_KEY = "contatos_painel_v1";
+  /* ---------- Configuração do Supabase ---------- */
+  const SUPABASE_URL = "https://frhnlimudbnkspqrxoyv.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_JYD9mvPIuo4xaZQvF2loBw_5fofeW1D";
+  const TABLE_NAME = "contatos";
+
+  let sb = null;
+  try{
+    if(!window.supabase){
+      throw new Error("Biblioteca supabase-js não foi carregada.");
+    }
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  }catch(e){
+    console.error("Falha ao inicializar o Supabase:", e);
+  }
 
   const STATUS_META = {
     "Cliente":  { badge: "badge-cliente",  accent: "var(--success)" },
@@ -604,7 +618,8 @@
   };
 
   /* ---------- Estado ---------- */
-  let contacts = loadContacts();
+  let contacts = [];
+  let isLoading = true;
   let editingId = null;
   let pendingDeleteId = null;
   let currentFilter = "Todos";
@@ -636,32 +651,63 @@
 
   const toastWrap = document.getElementById("toast-wrap");
 
-  /* ---------- Persistência ---------- */
-  function loadContacts(){
+  /* ---------- Persistência (Supabase) ---------- */
+  async function fetchContacts(){
+    if(!sb){
+      showToast("Não foi possível conectar ao banco de dados.", "error");
+      isLoading = false;
+      renderList();
+      return;
+    }
+    isLoading = true;
+    renderList();
+
     try{
-      const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : [];
+      const { data, error } = await sb
+        .from(TABLE_NAME)
+        .select("id, nome, empresa, email, telefone, status, created_at")
+        .order("nome", { ascending: true });
+
+      if(error) throw error;
+
+      contacts = data || [];
     }catch(e){
-      console.error("Falha ao ler localStorage:", e);
-      return [];
+      console.error("Falha ao carregar contatos do Supabase:", e);
+      showToast("Não foi possível carregar os contatos.", "error");
+    }finally{
+      isLoading = false;
+      render();
     }
   }
 
-  function saveContacts(){
-    try{
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(contacts));
-    }catch(e){
-      console.error("Falha ao salvar no localStorage:", e);
-      showToast("Não foi possível salvar os dados no navegador.", "error");
-    }
+  async function insertContact(payload){
+    const { data, error } = await sb
+      .from(TABLE_NAME)
+      .insert([payload])
+      .select();
+    if(error) throw error;
+    return data && data[0];
   }
 
-  /* ---------- Utilitários ---------- */
-  function generateId(){
-    return "c_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+  async function updateContact(id, payload){
+    const { data, error } = await sb
+      .from(TABLE_NAME)
+      .update(payload)
+      .eq("id", id)
+      .select();
+    if(error) throw error;
+    return data && data[0];
   }
 
-  function escapeHtml(str){
+  async function deleteContact(id){
+    const { error } = await sb
+      .from(TABLE_NAME)
+      .delete()
+      .eq("id", id);
+    if(error) throw error;
+  }
+
+  /* ---------- Utilitários ---------- */  function escapeHtml(str){
     const div = document.createElement("div");
     div.textContent = str == null ? "" : String(str);
     return div.innerHTML;
@@ -735,6 +781,15 @@
   }
 
   function renderList(){
+    if(isLoading){
+      listCount.textContent = "Carregando...";
+      contactGrid.innerHTML = emptyStateHtml(
+        "Carregando contatos",
+        "Buscando os dados mais recentes no banco de dados."
+      );
+      return;
+    }
+
     const filtered = getFilteredContacts();
     listCount.textContent = filtered.length + (filtered.length === 1 ? " contato" : " contatos");
 
@@ -842,9 +897,14 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  form.addEventListener("submit", function(e){
+  form.addEventListener("submit", async function(e){
     e.preventDefault();
     clearInvalid();
+
+    if(!sb){
+      showToast("Sem conexão com o banco de dados.", "error");
+      return;
+    }
 
     const nome = nomeInput.value.trim();
     const empresa = empresaInput.value.trim();
@@ -877,25 +937,36 @@
       return;
     }
 
-    if(editingId){
-      const idx = contacts.findIndex(c => c.id === editingId);
-      if(idx === -1){
-        showToast("Este contato não existe mais.", "error");
-        resetForm();
-        render();
-        return;
-      }
-      contacts[idx] = { ...contacts[idx], nome, empresa, email, telefone, status };
-      saveContacts();
-      showToast("Contato atualizado com sucesso!", "success");
-    } else {
-      contacts.push({ id: generateId(), nome, empresa, email, telefone, status });
-      saveContacts();
-      showToast("Contato cadastrado com sucesso!", "success");
-    }
+    const payload = { nome, empresa, email, telefone, status };
+    const originalSubmitLabel = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = editingId ? "Salvando..." : "Cadastrando...";
 
-    resetForm();
-    render();
+    try{
+      if(editingId){
+        const idx = contacts.findIndex(c => c.id === editingId);
+        if(idx === -1){
+          showToast("Este contato não existe mais.", "error");
+          resetForm();
+          await fetchContacts();
+          return;
+        }
+        await updateContact(editingId, payload);
+        showToast("Contato atualizado com sucesso!", "success");
+      } else {
+        await insertContact(payload);
+        showToast("Contato cadastrado com sucesso!", "success");
+      }
+
+      resetForm();
+      await fetchContacts();
+    }catch(err){
+      console.error("Falha ao salvar contato:", err);
+      showToast(editingId ? "Não foi possível atualizar o contato." : "Não foi possível cadastrar o contato.", "error");
+    }finally{
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalSubmitLabel;
+    }
   });
 
   cancelEditBtn.addEventListener("click", function(){
@@ -985,23 +1056,45 @@
     pendingDeleteId = null;
   }
 
-  function confirmDelete(){
+  async function confirmDelete(){
     if(!pendingDeleteId) return;
-    const idx = contacts.findIndex(c => c.id === pendingDeleteId);
-    if(idx !== -1){
-      contacts.splice(idx, 1);
-      saveContacts();
+
+    if(!sb){
+      showToast("Sem conexão com o banco de dados.", "error");
+      closeDeleteModal();
+      return;
+    }
+
+    const confirmBtn = document.getElementById("modal-confirm");
+    const cancelBtn = document.getElementById("modal-cancel");
+    const idToDelete = pendingDeleteId;
+    const wasEditing = editingId === idToDelete;
+
+    if(confirmBtn){
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = "Excluindo...";
+    }
+    if(cancelBtn){
+      cancelBtn.disabled = true;
+    }
+
+    try{
+      await deleteContact(idToDelete);
       showToast("Contato excluído com sucesso.", "success");
-      if(editingId === pendingDeleteId){
+      if(wasEditing){
         resetForm();
       }
-      render();
+      closeDeleteModal();
+      await fetchContacts();
+    }catch(err){
+      console.error("Falha ao excluir contato:", err);
+      showToast("Não foi possível excluir o contato.", "error");
+      closeDeleteModal();
     }
-    closeDeleteModal();
   }
 
   /* ---------- Inicialização ---------- */
-  render();
+  fetchContacts();
 
 })();
 </script>
